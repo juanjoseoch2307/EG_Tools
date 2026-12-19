@@ -121,6 +121,106 @@ describe('parsePcPromotions', () => {
     });
   });
 
+  it('handles vaulted mystery games with placeholder slugs and zero original prices', () => {
+    const holidayNowMs = Date.parse('2026-12-19T22:00:00.000Z');
+    const payload: EpicFreeGamesPayload = {
+      data: {
+        Catalog: {
+          searchStore: {
+            elements: [
+              {
+                id: 'mystery-5',
+                title: 'Mystery Game 5 - Holiday Sale 2026',
+                description: 'Mystery Game 5 - Holiday Sale 2026',
+                offerType: 'OTHERS',
+                productSlug: '[]',
+                urlSlug: 'holidaysale-mysterygame5-2026',
+                categories: [{ path: 'freegames/vaulted' }],
+                customAttributes: [{ key: 'com.epicgames.app.productSlug', value: '[]' }],
+                catalogNs: { mappings: [] },
+                offerMappings: [],
+                keyImages: [{ type: 'OfferImageWide', url: 'https://cdn.example/teaser.jpg' }],
+                price: {
+                  totalPrice: {
+                    discountPrice: 0,
+                    originalPrice: 0,
+                    fmtPrice: { originalPrice: '0' },
+                  },
+                },
+                promotions: {
+                  promotionalOffers: [],
+                  upcomingPromotionalOffers: [
+                    {
+                      promotionalOffers: [
+                        {
+                          startDate: '2026-12-20T16:00:00.000Z',
+                          endDate: '2026-12-21T16:00:00.000Z',
+                          discountSetting: { discountPercentage: 0 },
+                        },
+                      ],
+                    },
+                  ],
+                },
+              },
+              {
+                id: 'revealed-4',
+                title: '1000xRESIST',
+                description: '1000xRESIST',
+                offerType: 'OTHERS',
+                productSlug: '1000xresist-fd0537',
+                urlSlug: 'holidaysale-mysterygame4-2026',
+                categories: [{ path: 'freegames/vaulted' }],
+                catalogNs: { mappings: [] },
+                offerMappings: [],
+                keyImages: [{ type: 'OfferImageWide', url: 'https://cdn.example/1000xresist.jpg' }],
+                price: {
+                  totalPrice: {
+                    discountPrice: 0,
+                    originalPrice: 0,
+                    fmtPrice: { originalPrice: '0' },
+                  },
+                },
+                promotions: {
+                  promotionalOffers: [
+                    {
+                      promotionalOffers: [
+                        {
+                          startDate: '2026-12-19T16:00:00.000Z',
+                          endDate: '2026-12-20T16:00:00.000Z',
+                          discountSetting: { discountPercentage: 0 },
+                        },
+                      ],
+                    },
+                  ],
+                  upcomingPromotionalOffers: [],
+                },
+              },
+            ],
+          },
+        },
+      },
+    };
+
+    const games = parsePcPromotions(payload, holidayNowMs);
+    expect(games).toHaveLength(2);
+
+    expect(games[0]).toMatchObject({
+      id: 'pc:mystery-5',
+      status: 'upcoming',
+      slug: '',
+      storeUrl: 'https://store.epicgames.com/en-US/free-games',
+      originalPrice: null,
+    });
+
+    expect(games[1]).toMatchObject({
+      id: 'pc:revealed-4',
+      status: 'free_now',
+      slug: '1000xresist-fd0537',
+      storeUrl: 'https://store.epicgames.com/en-US/p/1000xresist-fd0537',
+      originalPrice: null,
+    });
+  });
+
   it('returns an empty list for empty payloads', () => {
     expect(parsePcPromotions({}, nowMs)).toEqual([]);
   });

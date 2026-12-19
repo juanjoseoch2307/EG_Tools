@@ -167,8 +167,17 @@ export function App() {
       </div>
 
       {state && !state.catalog.mobileAvailable && (
-        <div class="border-b border-amber-900/50 bg-amber-950/40 px-3.5 py-1.5 text-[11px] text-amber-200">
-          {t(locale, 'mobileFallbackNote')}
+        <div class="flex items-center justify-between gap-2 border-b border-amber-900/50 bg-amber-950/40 px-3.5 py-1.5 text-[11px] text-amber-200">
+          <span>{t(locale, 'mobileFallbackNote')}</span>
+          <button
+            type="button"
+            onClick={() =>
+              void browser.tabs.create({ url: 'https://store.epicgames.com/en-US/mobile' })
+            }
+            class="shrink-0 rounded bg-amber-900/60 px-2 py-0.5 text-[10px] font-semibold text-amber-100 hover:bg-amber-800/70"
+          >
+            {t(locale, 'openEpicMobile')}
+          </button>
         </div>
       )}
 
@@ -197,6 +206,7 @@ export function App() {
                       src={game.imageUrl}
                       alt={game.title}
                       loading="lazy"
+                      decoding="async"
                       class="h-16 w-24 shrink-0 rounded object-cover bg-slate-800"
                     />
                   ) : (

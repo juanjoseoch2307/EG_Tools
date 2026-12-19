@@ -109,6 +109,10 @@ export async function fetchMobileFreeGames(
     if (!response.ok) {
       return { games: [], available: false };
     }
+    const contentType = response.headers.get('content-type') ?? '';
+    if (contentType && !contentType.toLowerCase().includes('json')) {
+      return { games: [], available: false };
+    }
     const payload = (await response.json()) as EpicMobileDiscoverPayload;
     const games = parseMobilePromotions(payload, nowMs);
     return { games, available: true };

@@ -58,4 +58,15 @@ describe('epicMobile', () => {
     const result = await fetchMobileFreeGames(failingFetch, nowMs);
     expect(result).toEqual({ games: [], available: false });
   });
+
+  it('falls back gracefully when the mobile endpoint returns HTML challenge', async () => {
+    const htmlChallengeFetch: typeof fetch = async () =>
+      new Response('<html><body>challenge</body></html>', {
+        status: 200,
+        headers: { 'content-type': 'text/html; charset=utf-8' },
+      });
+
+    const result = await fetchMobileFreeGames(htmlChallengeFetch, nowMs);
+    expect(result).toEqual({ games: [], available: false });
+  });
 });

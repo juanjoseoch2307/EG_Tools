@@ -29,6 +29,8 @@ interface EpicCatalogElement {
   urlSlug?: string | null;
   offerType?: string;
   keyImages?: EpicKeyImage[];
+  categories?: Array<{ path?: string | null }>;
+  customAttributes?: Array<{ key?: string | null; value?: string | null }>;
   catalogNs?: {
     mappings?: Array<{ pageSlug?: string | null; pageType?: string | null }>;
   } | null;
@@ -74,11 +76,58 @@ function pickImageUrl(images?: EpicKeyImage[]): string | null {
   return images.find((img) => Boolean(img.url))?.url ?? null;
 }
 
+function sanitizeSlug(raw?: string | null): string {
+  if (!raw) return '';
+  const cleaned = raw
+    .trim()
+    .replace(/\/home$/, '')
+    .replace(/^\/+/, '');
+  if (!cleaned || cleaned === '[]' || cleaned === '{}' || cleaned === 'null') {
+    return '';
+  }
+  // Reject non-URL placeholder values containing brackets or whitespace
+  if (/[[\]{}\s]/.test(cleaned)) {
+    return '';
+  }
+  return cleaned;
+}
+
+function isVaultedMysteryOffer(element: EpicCatalogElement): boolean {
+  return Boolean(element.categories?.some((cat) => cat.path === 'freegames/vaulted'));
+}
+
 function extractSlug(element: EpicCatalogElement): string {
-  const fromOfferMapping = element.offerMappings?.find((m) => m.pageSlug)?.pageSlug;
-  const fromCatalogNs = element.catalogNs?.mappings?.find((m) => m.pageSlug)?.pageSlug;
-  const raw = fromOfferMapping || fromCatalogNs || element.productSlug || element.urlSlug || '';
-  return raw.replace(/\/home$/, '').replace(/^\/+/, '');
+  const fromOfferMapping = sanitizeSlug(element.offerMappings?.find((m) => m.pageSlug)?.pageSlug);
+  if (fromOfferMapping) return fromOfferMapping;
+
+  const fromCatalogNs = sanitizeSlug(
+    element.catalogNs?.mappings?.find((m) => m.pageSlug)?.pageSlug,
+  );
+  if (fromCatalogNs) return fromCatalogNs;
+
+  const fromProductSlug = sanitizeSlug(element.productSlug);
+  if (fromProductSlug) return fromProductSlug;
+
+  const fromCustomAttr = sanitizeSlug(
+    element.customAttributes?.find((attr) => attr.key === 'com.epicgames.app.productSlug')?.value,
+  );
+  if (fromCustomAttr) return fromCustomAttr;
+
+  // Unrevealed vaulted mystery offers only carry internal placeholder urlSlugs (which 404 on /p/)
+  if (isVaultedMysteryOffer(element)) {
+    return '';
+  }
+
+  return sanitizeSlug(element.urlSlug);
+}
+
+function extractOriginalPrice(element: EpicCatalogElement): string | null {
+  const totalPrice = element.price?.totalPrice;
+  if (!totalPrice) return null;
+  if (totalPrice.originalPrice === 0) return null;
+  const formatted = totalPrice.fmtPrice?.originalPrice?.trim();
+  if (!formatted || formatted === '0') return null;
+  return formatted;
 }
 
 function buildStoreUrl(slug: string, offerType?: string): string {
@@ -152,7 +201,7 @@ export function parsePcPromotions(
       imageUrl: pickImageUrl(element.keyImages),
       startDate: activeOffer.startDate,
       endDate: activeOffer.endDate,
-      originalPrice: element.price?.totalPrice?.fmtPrice?.originalPrice ?? null,
+      originalPrice: extractOriginalPrice(element),
     });
   }
 
