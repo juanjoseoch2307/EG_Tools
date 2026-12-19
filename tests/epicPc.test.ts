@@ -1,0 +1,127 @@
+import { describe, expect, it } from 'vitest';
+import { type EpicFreeGamesPayload, parsePcPromotions } from '../src/services/epicPc';
+
+describe('parsePcPromotions', () => {
+  const nowMs = Date.parse('2026-12-19T12:00:00.000Z');
+
+  it('extracts currently free and upcoming games while ignoring paid titles', () => {
+    const payload: EpicFreeGamesPayload = {
+      data: {
+        Catalog: {
+          searchStore: {
+            elements: [
+              {
+                id: 'game-free',
+                title: 'Awesome Free Game',
+                description: 'A great free game',
+                offerType: 'BASE_GAME',
+                catalogNs: {
+                  mappings: [{ pageSlug: 'awesome-free-game' }],
+                },
+                keyImages: [{ type: 'OfferImageWide', url: 'https://cdn.example/wide.jpg' }],
+                price: {
+                  totalPrice: {
+                    discountPrice: 0,
+                    originalPrice: 2999,
+                    fmtPrice: { originalPrice: '$29.99' },
+                  },
+                },
+                promotions: {
+                  promotionalOffers: [
+                    {
+                      promotionalOffers: [
+                        {
+                          startDate: '2026-12-17T16:00:00.000Z',
+                          endDate: '2026-12-24T16:00:00.000Z',
+                          discountSetting: { discountPercentage: 0 },
+                        },
+                      ],
+                    },
+                  ],
+                  upcomingPromotionalOffers: [],
+                },
+              },
+              {
+                id: 'game-upcoming',
+                title: 'Next Week Mystery',
+                description: 'Coming soon',
+                offerType: 'BUNDLE',
+                productSlug: 'next-week-mystery/home',
+                keyImages: [{ type: 'Thumbnail', url: 'https://cdn.example/thumb.jpg' }],
+                price: {
+                  totalPrice: {
+                    discountPrice: 1999,
+                    originalPrice: 1999,
+                    fmtPrice: { originalPrice: '$19.99' },
+                  },
+                },
+                promotions: {
+                  promotionalOffers: [],
+                  upcomingPromotionalOffers: [
+                    {
+                      promotionalOffers: [
+                        {
+                          startDate: '2026-12-24T16:00:00.000Z',
+                          endDate: '2026-12-31T16:00:00.000Z',
+                          discountSetting: { discountPercentage: 0 },
+                        },
+                      ],
+                    },
+                  ],
+                },
+              },
+              {
+                id: 'game-paid',
+                title: 'Discounted Only Game',
+                price: {
+                  totalPrice: { discountPrice: 999, originalPrice: 1999 },
+                },
+                promotions: {
+                  promotionalOffers: [
+                    {
+                      promotionalOffers: [
+                        {
+                          startDate: '2026-12-17T16:00:00.000Z',
+                          endDate: '2026-12-24T16:00:00.000Z',
+                          discountSetting: { discountPercentage: 50 },
+                        },
+                      ],
+                    },
+                  ],
+                },
+              },
+            ],
+          },
+        },
+      },
+    };
+
+    const games = parsePcPromotions(payload, nowMs);
+    expect(games).toHaveLength(2);
+
+    expect(games[0]).toMatchObject({
+      id: 'pc:game-free',
+      title: 'Awesome Free Game',
+      platform: 'pc',
+      status: 'free_now',
+      slug: 'awesome-free-game',
+      storeUrl: 'https://store.epicgames.com/en-US/p/awesome-free-game',
+      imageUrl: 'https://cdn.example/wide.jpg',
+      originalPrice: '$29.99',
+    });
+
+    expect(games[1]).toMatchObject({
+      id: 'pc:game-upcoming',
+      title: 'Next Week Mystery',
+      platform: 'pc',
+      status: 'upcoming',
+      slug: 'next-week-mystery',
+      storeUrl: 'https://store.epicgames.com/en-US/bundles/next-week-mystery',
+      imageUrl: 'https://cdn.example/thumb.jpg',
+    });
+  });
+
+  it('returns an empty list for empty payloads', () => {
+    expect(parsePcPromotions({}, nowMs)).toEqual([]);
+  });
+});

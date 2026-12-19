@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# WXT build & generated artifacts
+.output/
+.wxt/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Testing & coverage
+coverage/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo

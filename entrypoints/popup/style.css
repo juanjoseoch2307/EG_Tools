@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+html,
+body {
+  width: 380px;
+  min-height: 460px;
+  max-height: 580px;
+  margin: 0;
+  padding: 0;
+}
