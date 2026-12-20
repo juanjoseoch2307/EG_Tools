@@ -31,8 +31,9 @@ EG Tools is a lightweight, low-RAM, 100% client-side cross-browser extension (Ch
 ### Firefox (MV3)
 
 1. Download the Firefox ZIP from [GitHub Releases](https://github.com/juanjoseoch2307/EG_Tools/releases) (or build locally with `pnpm build:firefox`).
-2. Open `about:debugging#/runtime/this-firefox`.
-3. Click **Load Temporary Add-on...** and select the `manifest.json` inside `.output/firefox-mv3` (or the signed AMO package once published).
+2. Extract the archive (or use `.output/firefox-mv3`).
+3. Open `about:debugging#/runtime/this-firefox`.
+4. Click **Load Temporary Add-on...** and select the `manifest.json` file inside the extracted folder.
 
 ## Development
 
