@@ -112,7 +112,7 @@ export default defineBackground(() => {
     });
   });
 
-  browser.runtime.onMessage.addListener((message: unknown) => {
+  browser.runtime.onMessage.addListener((message: unknown, sender) => {
     if (typeof message !== 'object' || message === null || !('type' in message)) {
       return undefined;
     }
@@ -124,6 +124,14 @@ export default defineBackground(() => {
 
     if (msg.type === 'UPDATE_BADGE') {
       return loadExtensionState().then((state) => updateBadge(state));
+    }
+
+    if (msg.type === 'UPDATE_SETTINGS') {
+      return loadExtensionState().then((state) => ensureAlarm(state.settings.checkIntervalMinutes));
+    }
+
+    if (msg.type === 'CLOSE_SENDER_TAB' && sender.tab?.id !== undefined) {
+      return browser.tabs.remove(sender.tab.id).catch(() => {});
     }
 
     return undefined;

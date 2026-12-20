@@ -3,6 +3,9 @@ import type { FreeGame } from '../types/game';
 const EPIC_PC_FREE_GAMES_URL =
   'https://store-site-backend-static-ipv4.ak.epicgames.com/freeGamesPromotions?locale=en-US&country=US&allowCountries=US';
 
+// Vaulted holiday teaser offers live under Epic's placeholder namespace and cannot be purchased directly
+const VAULT_PLACEHOLDER_NAMESPACE = 'd5241c76f178492ea1540fce45616757';
+
 interface EpicKeyImage {
   type?: string;
   url?: string;
@@ -23,11 +26,13 @@ interface EpicOfferGroup {
 
 interface EpicCatalogElement {
   id?: string;
+  namespace?: string | null;
   title?: string;
   description?: string;
   productSlug?: string | null;
   urlSlug?: string | null;
   offerType?: string;
+  isCodeRedemptionOnly?: boolean;
   keyImages?: EpicKeyImage[];
   categories?: Array<{ path?: string | null }>;
   customAttributes?: Array<{ key?: string | null; value?: string | null }>;
@@ -190,6 +195,13 @@ export function parsePcPromotions(
     }
 
     const slug = extractSlug(element);
+    const canExpressCheckout = Boolean(
+      element.namespace &&
+        element.id &&
+        !element.isCodeRedemptionOnly &&
+        element.namespace !== VAULT_PLACEHOLDER_NAMESPACE,
+    );
+
     games.push({
       id: `pc:${element.id}`,
       title: element.title.trim(),
@@ -198,6 +210,8 @@ export function parsePcPromotions(
       status: currentOffer ? 'free_now' : 'upcoming',
       storeUrl: buildStoreUrl(slug, element.offerType),
       slug,
+      namespace: canExpressCheckout ? element.namespace : null,
+      offerId: canExpressCheckout ? element.id : null,
       imageUrl: pickImageUrl(element.keyImages),
       startDate: activeOffer.startDate,
       endDate: activeOffer.endDate,

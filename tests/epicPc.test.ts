@@ -12,6 +12,8 @@ describe('parsePcPromotions', () => {
             elements: [
               {
                 id: 'game-free',
+                namespace: 'realns123',
+                isCodeRedemptionOnly: false,
                 title: 'Awesome Free Game',
                 description: 'A great free game',
                 offerType: 'BASE_GAME',
@@ -106,6 +108,8 @@ describe('parsePcPromotions', () => {
       status: 'free_now',
       slug: 'awesome-free-game',
       storeUrl: 'https://store.epicgames.com/en-US/p/awesome-free-game',
+      namespace: 'realns123',
+      offerId: 'game-free',
       imageUrl: 'https://cdn.example/wide.jpg',
       originalPrice: '$29.99',
     });
@@ -164,6 +168,8 @@ describe('parsePcPromotions', () => {
               },
               {
                 id: 'revealed-4',
+                namespace: 'd5241c76f178492ea1540fce45616757',
+                isCodeRedemptionOnly: true,
                 title: '1000xRESIST',
                 description: '1000xRESIST',
                 offerType: 'OTHERS',
@@ -217,6 +223,8 @@ describe('parsePcPromotions', () => {
       status: 'free_now',
       slug: '1000xresist-fd0537',
       storeUrl: 'https://store.epicgames.com/en-US/p/1000xresist-fd0537',
+      namespace: null,
+      offerId: null,
       originalPrice: null,
     });
   });

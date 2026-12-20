@@ -5,6 +5,7 @@ const EPIC_MOBILE_DISCOVER_URL =
 
 interface MobileOfferRecord {
   id?: string;
+  namespace?: string;
   content?: {
     title?: string;
     description?: string;
@@ -84,6 +85,8 @@ export function parseMobilePromotions(
         status,
         storeUrl,
         slug,
+        namespace: offer.namespace ?? null,
+        offerId: offer.namespace ? offer.id : null,
         imageUrl:
           offer.content?.media?.card16x9?.imageSrc ??
           offer.content?.media?.card3x4?.imageSrc ??

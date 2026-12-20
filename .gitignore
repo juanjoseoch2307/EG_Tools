@@ -4,6 +4,7 @@ node_modules/
 # WXT build & generated artifacts
 .output/
 .wxt/
+web-ext.config.ts
 
 # Logs
 *.log

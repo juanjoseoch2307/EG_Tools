@@ -1,6 +1,7 @@
 import { resolveLocale } from '../i18n';
 import {
   DEFAULT_SETTINGS,
+  type EpicSessionStatus,
   type ExtensionState,
   type StoredCatalog,
   type UserSettings,
@@ -11,6 +12,7 @@ const STORAGE_KEYS = {
   claimedIds: 'eg_tools_claimed_ids',
   ignoredIds: 'eg_tools_ignored_ids',
   notifiedIds: 'eg_tools_notified_ids',
+  epicSession: 'eg_tools_epic_session',
   settings: 'eg_tools_settings',
 } as const;
 
@@ -59,6 +61,11 @@ export async function loadExtensionState(
     notifiedIds: Array.isArray(raw[STORAGE_KEYS.notifiedIds])
       ? (raw[STORAGE_KEYS.notifiedIds] as string[])
       : [],
+    epicSession:
+      raw[STORAGE_KEYS.epicSession] === 'signed_in' ||
+      raw[STORAGE_KEYS.epicSession] === 'signed_out'
+        ? (raw[STORAGE_KEYS.epicSession] as EpicSessionStatus)
+        : 'unknown',
     settings: {
       ...DEFAULT_SETTINGS,
       locale: getBrowserDefaultLocale(),
@@ -79,6 +86,13 @@ export async function saveSettings(
   area: StorageAreaLike = getDefaultStorageArea(),
 ): Promise<void> {
   await area.set({ [STORAGE_KEYS.settings]: settings });
+}
+
+export async function saveEpicSession(
+  epicSession: EpicSessionStatus,
+  area: StorageAreaLike = getDefaultStorageArea(),
+): Promise<void> {
+  await area.set({ [STORAGE_KEYS.epicSession]: epicSession });
 }
 
 export async function saveNotifiedIds(

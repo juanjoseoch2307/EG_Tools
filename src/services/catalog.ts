@@ -1,6 +1,27 @@
 import type { FreeGame, StoredCatalog } from '../types/game';
 import { fetchMobileFreeGames } from './epicMobile';
+import { resolveOfferBySlug } from './epicOfferResolver';
 import { fetchPcFreeGames } from './epicPc';
+
+async function enrichMissingOfferIds(
+  games: FreeGame[],
+  fetchImpl: typeof fetch,
+): Promise<FreeGame[]> {
+  return Promise.all(
+    games.map(async (game) => {
+      if (game.status !== 'free_now' || (game.namespace && game.offerId) || !game.slug) {
+        return game;
+      }
+      const resolved = await resolveOfferBySlug(game.slug, fetchImpl);
+      if (!resolved) return game;
+      return {
+        ...game,
+        namespace: resolved.namespace,
+        offerId: resolved.offerId,
+      };
+    }),
+  );
+}
 
 function sortGames(games: FreeGame[]): FreeGame[] {
   return [...games].sort((a, b) => {
@@ -46,8 +67,10 @@ export async function fetchCatalog(options: {
     throw pcResult.reason;
   }
 
+  const enrichedGames = await enrichMissingOfferIds(games, fetchImpl);
+
   return {
-    games: sortGames(games),
+    games: sortGames(enrichedGames),
     lastCheckedAt: new Date(nowMs).toISOString(),
     mobileAvailable,
   };
